@@ -320,6 +320,21 @@ func (mc *ModbusClient) Open() (err error) {
 	return
 }
 
+// OpenWithConn opens the client using a pre-established connection, bypassing the
+// TCP dial. Intended for use with in-memory transports such as net.Pipe.
+func (mc *ModbusClient) OpenWithConn(conn net.Conn) (err error) {
+	mc.lock.Lock()
+	defer mc.lock.Unlock()
+
+	if mc.transportType != modbusTCP {
+		return ErrConfigurationError
+	}
+
+	mc.transport = newTCPTransport(conn, mc.conf.Timeout, mc.conf.Logger)
+
+	return
+}
+
 // Closes the underlying transport.
 func (mc *ModbusClient) Close() (err error) {
 	mc.lock.Lock()
